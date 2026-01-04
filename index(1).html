@@ -1,0 +1,882 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">import React, { useState } from 'react';</p>
+<p class="p1">import { Search, MapPin, Star, Shield, Camera, MessageCircle, ChevronRight, Filter, Clock, TrendingUp, Plus, X, Upload, AlertCircle, CheckCircle, XCircle, Lock, User, FileText } from 'lucide-react';</p>
+<p class="p2"><br></p>
+<p class="p1">const RentalApp = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [activeScreen, setActiveScreen] = useState('welcome');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [isRegistered, setIsRegistered] = useState(false);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [selectedCategory, setSelectedCategory] = useState('all');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [selectedItem, setSelectedItem] = useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [addItemStep, setAddItemStep] = useState('category');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [newItem, setNewItem] = useState({</p>
+<p class="p1"><span class="Apple-converted-space">    </span>category: '',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>title: '',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>description: '',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>price: '',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>location: '',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>photos: []</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const categories = [</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'all', name: 'Все', icon: '📦' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'music', name: 'Музыка', icon: '🎸' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'clothes', name: 'Одежда', icon: '👔' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'tools', name: 'Инструменты', icon: '🔧' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'appliances', name: 'Техника', icon: '🔌' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'kids', name: 'Детское', icon: '👶' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'gaming', name: 'Игры', icon: '🎮' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'photo', name: 'Фото/Видео', icon: '📸' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'sport', name: 'Спорт', icon: '🏕️' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'books', name: 'Книги', icon: '📚' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'garden', name: 'Сад/Ремонт', icon: '🏡' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'party', name: 'Праздники', icon: '🎉' },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{ id: 'office', name: 'Офис', icon: '💼' }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const moscowDistricts = [</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'ЦАО', 'САО', 'СВАО', 'ВАО', 'ЮВАО', 'ЮАО', 'ЮЗАО', 'ЗАО', 'СЗАО', 'ЗелАО',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Балашиха', 'Подольск', 'Химки', 'Королёв', 'Мытищи', 'Люберцы', 'Красногорск',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Одинцово', 'Реутов', 'Домодедово', 'Щёлково'</p>
+<p class="p1"><span class="Apple-converted-space">  </span>];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const prohibitedItems = [</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Оружие и боеприпасы любого типа',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Наркотические вещества и их прекурсоры',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Алкоголь и табачные изделия',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Лекарства, БАДы и медицинские препараты',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Документы, удостоверяющие личность',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Банковские карты и платежные средства',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'SIM-карты без документов',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Животные (продажа/аренда живых существ)',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Пиротехника и взрывчатые вещества',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Поддельные товары и контрафакт',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Товары с нарушением авторских прав',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Услуги интимного характера',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Шпионское оборудование для слежки',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Человеческие органы и биоматериалы',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Краденые вещи',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>'Товары без легальных прав собственности'</p>
+<p class="p1"><span class="Apple-converted-space">  </span>];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const items = [</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>id: 1,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>title: 'Электрогитара Fender Stratocaster',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>category: 'music',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>price: 500,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>period: 'день',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>owner: 'Алексей М.',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ownerContact: '@alexey_music',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>rating: 4.9,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reviews: 23,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>location: 'ЦАО',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>image: '🎸',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>verified: true</p>
+<p class="p1"><span class="Apple-converted-space">    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>id: 2,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>title: 'Перфоратор Bosch Professional',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>category: 'tools',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>price: 300,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>period: 'день',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>owner: 'Дмитрий К.',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ownerContact: '@dmitry_tools',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>rating: 5.0,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reviews: 45,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>location: 'ЮЗАО',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>image: '🔨',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>verified: true</p>
+<p class="p1"><span class="Apple-converted-space">    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>id: 3,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>title: 'PlayStation 5 + 10 игр',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>category: 'gaming',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>price: 800,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>period: 'день',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>owner: 'Игорь В.',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ownerContact: '@igor_gamer',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>rating: 4.8,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reviews: 34,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>location: 'СВАО',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>image: '🎮',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>verified: true</p>
+<p class="p1"><span class="Apple-converted-space">    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>id: 4,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>title: 'Зеркальная камера Canon EOS',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>category: 'photo',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>price: 1200,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>period: 'день',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>owner: 'Анна С.',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ownerContact: '@anna_photo',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>rating: 5.0,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reviews: 67,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>location: 'ЦАО',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>image: '📸',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>verified: true</p>
+<p class="p1"><span class="Apple-converted-space">    </span>},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>id: 5,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>title: 'Горный велосипед Trek',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>category: 'sport',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>price: 400,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>period: 'день',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>owner: 'Максим Р.',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ownerContact: '@max_bike',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>rating: 4.9,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reviews: 28,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>location: 'ЗАО',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>image: '🚴',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>verified: true</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const filteredItems = selectedCategory === 'all'<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>? items<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>: items.filter(item =&gt; item.category === selectedCategory);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const WelcomeScreen = () =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-gradient-to-b from-blue-500 to-blue-700 flex flex-col items-center justify-center p-6 text-white"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="text-6xl mb-6"&gt;🎯&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h1 className="text-4xl font-bold mb-3"&gt;Нарасхват&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p className="text-xl mb-2 text-blue-100"&gt;Доска объявлений&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p className="text-center text-blue-100 mb-8"&gt;Аренда и обмен вещей в Москве и МО&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="bg-white/10 backdrop-blur rounded-xl p-4 mb-8 max-w-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p className="text-sm text-center text-blue-50"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>Размести объявление или найди нужную вещь.<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>Договаривайтесь напрямую без посредников! 💬</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onClick={() =&gt; setActiveScreen('policy')}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>className="bg-white text-blue-600 px-8 py-4 rounded-xl font-semibold text-lg hover:bg-blue-50 transition-all shadow-lg w-full max-w-sm"</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Начать</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p className="text-xs text-blue-200 mt-4 text-center max-w-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Нажимая "Начать", вы принимаете условия использования</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const PolicyScreen = () =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-white"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button onClick={() =&gt; setActiveScreen('welcome')} className="text-gray-600"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 className="font-semibold text-lg"&gt;Условия использования&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="p-6 pb-32"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="prose max-w-none text-sm text-gray-700 space-y-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 className="text-lg font-bold text-gray-900"&gt;Пользовательское соглашение Нарасхват&lt;/h3&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-blue-50 border border-blue-200 rounded-lg p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="font-semibold text-blue-900"&gt;ℹ️ Что это за сервис?&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="text-blue-800"&gt;Нарасхват — это доска объявлений для публикации информации об аренде и обмене вещей между частными лицами.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h4 className="font-bold text-gray-900 mt-6"&gt;1. Роль сервиса&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;1.1. Нарасхват является &lt;strong&gt;информационной площадкой&lt;/strong&gt; для размещения объявлений.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;1.2. Сервис &lt;strong&gt;НЕ является стороной&lt;/strong&gt; сделок между пользователями.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;1.3. Сервис &lt;strong&gt;НЕ выступает посредником&lt;/strong&gt;, арендодателем, комиссионером или агентом.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;1.4. Все взаиморасчеты, передача вещей и договоренности происходят &lt;strong&gt;напрямую между пользователями&lt;/strong&gt;.&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h4 className="font-bold text-gray-900 mt-6"&gt;2. Ограничение ответственности&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="font-semibold text-yellow-900 mb-2"&gt;⚠️ ВНИМАНИЕ!&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="text-yellow-800"&gt;Сервис НЕ НЕСЕТ ответственности за:&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;ul className="list-disc pl-5 space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Качество, безопасность и законность размещаемых вещей&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Действия пользователей и последствия сделок&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Повреждение, утрату или хищение вещей&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Финансовые расчеты и споры между пользователями&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Достоверность информации в объявлениях&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Нарушение пользователями законодательства РФ&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Мошеннические действия третьих лиц&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/ul&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h4 className="font-bold text-gray-900 mt-6"&gt;3. Как работают сделки&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;3.1. Вы видите объявления и контакты владельцев.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;3.2. Связываетесь с владельцем напрямую в Telegram.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;3.3. Договариваетесь о цене, залоге, месте встречи.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;3.4. Встречаетесь и заключаете устный или письменный договор.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;3.5. Производите расчет удобным для вас способом (наличные, перевод).&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="font-semibold"&gt;Сервис не участвует ни на одном из этих этапов!&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h4 className="font-bold text-gray-900 mt-6"&gt;4. Обязанности пользователя&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;Пользователь обязуется:&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;ul className="list-disc pl-5 space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Размещать только законные товары в своей собственности&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Предоставлять достоверную информацию&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Не размещать запрещенные товары&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Соблюдать законодательство РФ&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Самостоятельно оценивать риски сделок&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;Проявлять должную осмотрительность&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/ul&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h4 className="font-bold text-gray-900 mt-6"&gt;5. Запрещенные товары&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-red-50 border border-red-200 rounded-lg p-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="font-semibold text-red-900 mb-2"&gt;⛔ Запрещено размещать:&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{prohibitedItems.slice(0, 6).map((item, idx) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p key={idx} className="text-red-800 text-xs"&gt;• {item}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">              </span>onClick={() =&gt; setActiveScreen('prohibited')}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>className="text-xs text-red-900 underline mt-2"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Посмотреть полный список →</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h4 className="font-bold text-gray-900 mt-6"&gt;6. Модерация&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;6.1. Сервис проверяет объявления на соответствие правилам.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;6.2. Модерация НЕ гарантирует законность и безопасность товаров.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;6.3. Сервис вправе отклонить любое объявление без объяснения причин.&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h4 className="font-bold text-gray-900 mt-6"&gt;7. Рекомендации по безопасности&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-green-50 border border-green-200 rounded-lg p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="font-semibold text-green-900 mb-2"&gt;✅ Защитите себя:&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;ul className="text-sm text-green-800 space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;li&gt;• Встречайтесь только в людных местах днем&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;li&gt;• Проверяйте документы на вещь&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;li&gt;• Фотографируйте состояние при передаче&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;li&gt;• Заключайте письменный договор аренды&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;li&gt;• Берите залог наличными или переводом&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;li&gt;• Не передавайте дорогие вещи без залога&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;li&gt;• Доверяйте интуиции — откажитесь при подозрениях&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/ul&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h4 className="font-bold text-gray-900 mt-6"&gt;8. Персональные данные&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;8.1. Сервис использует только публичные данные из Telegram (имя, username).&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;8.2. Мы НЕ собираем точную геолокацию.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;8.3. Контакты видны только зарегистрированным пользователям.&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h4 className="font-bold text-gray-900 mt-6"&gt;9. Платежи и залоги&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;9.1. Сервис НЕ обрабатывает платежи.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;9.2. Все финансовые расчеты — между пользователями напрямую.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;9.3. Мы НЕ блокируем и НЕ возвращаем залоги.&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h4 className="font-bold text-gray-900 mt-6"&gt;10. Изменения условий&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;10.1. Сервис вправе изменять условия в одностороннем порядке.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p&gt;10.2. Продолжение использования означает согласие с изменениями.&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="font-semibold text-blue-900"&gt;📱 Поддержка&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="text-blue-800 text-sm"&gt;Технические вопросы: @naraskhvat_support&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="text-blue-700 text-xs mt-2"&gt;По спорам между пользователями мы не консультируем&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 max-w-md mx-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">          </span>onClick={() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>setIsRegistered(true);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>setActiveScreen('catalog');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>className="w-full bg-blue-600 text-white py-4 rounded-xl font-semibold hover:bg-blue-700 transition-colors"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>Принимаю условия</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const AddItemCategory = () =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-white pb-24"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button onClick={() =&gt; setActiveScreen('catalog')} className="text-gray-600"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 className="font-semibold text-lg"&gt;Добавить объявление&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3 className="text-xl font-bold mb-2"&gt;Выберите категорию&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p className="text-gray-600 mb-6"&gt;Это поможет арендаторам быстрее найти вашу вещь&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="grid grid-cols-2 gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{categories.filter(c =&gt; c.id !== 'all').map(cat =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">              </span>key={cat.id}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>onClick={() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>setNewItem({...newItem, category: cat.id});</p>
+<p class="p1"><span class="Apple-converted-space">                </span>setAddItemStep('photos');</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>className="bg-gray-50 border-2 border-gray-200 rounded-xl p-6 hover:border-blue-500 hover:bg-blue-50 transition-all text-center"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="text-4xl mb-2"&gt;{cat.icon}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="font-medium text-sm"&gt;{cat.name}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="font-semibold text-yellow-900 mb-2"&gt;⚠️ Перед публикацией&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-sm text-yellow-800 mb-3"&gt;Убедитесь, что ваша вещь не входит в список запрещенных товаров&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick={() =&gt; setActiveScreen('prohibited')}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>className="text-sm text-yellow-900 underline"</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Посмотреть список запрещенных товаров →</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const AddItemPhotos = () =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-white pb-24"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button onClick={() =&gt; setAddItemStep('category')} className="text-gray-600"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 className="font-semibold text-lg"&gt;Фотографии&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3 className="text-xl font-bold mb-2"&gt;Загрузите фото вещи&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p className="text-gray-600 mb-6"&gt;Минимум 3 четких фото. Покажите вещь со всех сторон&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="grid grid-cols-3 gap-3 mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{[1, 2, 3, 4, 5, 6].map(i =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div key={i} className="aspect-square bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center hover:border-blue-500 cursor-pointer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Upload className="w-8 h-8 text-gray-400" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="font-semibold text-blue-900 mb-2"&gt;📸 Требования к фото:&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;ul className="text-sm text-blue-800 space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;• Четкие, хорошо освещенные снимки&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;• Вещь занимает большую часть кадра&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;• Все дефекты и особенности видны&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;• Без водяных знаков и фильтров&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/ul&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">          </span>onClick={() =&gt; setAddItemStep('description')}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>className="w-full bg-blue-600 text-white py-4 rounded-xl font-semibold"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>Продолжить</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const AddItemDescription = () =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-white pb-24"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button onClick={() =&gt; setAddItemStep('photos')} className="text-gray-600"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 className="font-semibold text-lg"&gt;Описание&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label className="block font-semibold mb-2"&gt;Название&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input</p>
+<p class="p1"><span class="Apple-converted-space">            </span>type="text"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>placeholder="Например: Электрогитара Fender Stratocaster"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>value={newItem.title}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onChange={(e) =&gt; setNewItem({...newItem, title: e.target.value})}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label className="block font-semibold mb-2"&gt;Описание&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;textarea</p>
+<p class="p1"><span class="Apple-converted-space">            </span>placeholder="Опишите состояние, комплектацию, особенности..."</p>
+<p class="p1"><span class="Apple-converted-space">            </span>rows={4}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>value={newItem.description}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onChange={(e) =&gt; setNewItem({...newItem, description: e.target.value})}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label className="block font-semibold mb-2"&gt;Район&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;select</p>
+<p class="p1"><span class="Apple-converted-space">            </span>className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>value={newItem.location}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onChange={(e) =&gt; setNewItem({...newItem, location: e.target.value})}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value=""&gt;Выберите район&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{moscowDistricts.map(district =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;option key={district} value={district}&gt;{district}&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-xs text-gray-500 mt-1"&gt;Арендаторы увидят только округ, точный адрес при встрече&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label className="block font-semibold mb-2"&gt;Цена за день (₽)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input</p>
+<p class="p1"><span class="Apple-converted-space">            </span>type="number"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>placeholder="500"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>value={newItem.price}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onChange={(e) =&gt; setNewItem({...newItem, price: e.target.value})}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-xs text-gray-500 mt-1"&gt;Укажите желаемую стоимость, торг возможен в переписке&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="font-semibold text-green-900 mb-2"&gt;💡 Совет&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-sm text-green-800"&gt;Подробное описание и реальные фото увеличивают доверие и количество откликов на 70%&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="font-semibold text-blue-900 mb-2"&gt;ℹ️ О залоге&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-sm text-blue-800"&gt;Залог вы договариваетесь напрямую с арендатором. Обычная практика — 100-150% от стоимости вещи.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">          </span>onClick={() =&gt; setAddItemStep('moderation')}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>className="w-full bg-blue-600 text-white py-4 rounded-xl font-semibold"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>Отправить на модерацию</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const ModerationScreen = () =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-white flex flex-col items-center justify-center p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="animate-pulse mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;Clock className="w-20 h-20 text-blue-500" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h2 className="text-2xl font-bold mb-3"&gt;Объявление на модерации&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p className="text-gray-600 text-center mb-6"&gt;Обычно проверка занимает до 2 часов. Мы уведомим вас в Telegram&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="bg-gray-50 rounded-lg p-4 w-full max-w-sm mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p className="font-semibold mb-2"&gt;Что мы проверяем:&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;ul className="text-sm text-gray-700 space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;li&gt;✓ Качество фотографий&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;li&gt;✓ Соответствие категории&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;li&gt;✓ Отсутствие запрещенных товаров&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;li&gt;✓ Корректность описания&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/ul&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onClick={() =&gt; setActiveScreen('catalog')}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>className="w-full max-w-sm bg-blue-600 text-white py-4 rounded-xl font-semibold mb-3"</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Вернуться в каталог</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onClick={() =&gt; setAddItemStep('rejected')}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>className="text-sm text-gray-500 underline"</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>(Симуляция отклонения)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const RejectedScreen = () =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-white flex flex-col items-center justify-center p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;XCircle className="w-20 h-20 text-red-500" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h2 className="text-2xl font-bold mb-3"&gt;Объявление отклонено&lt;/h2&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="bg-red-50 border border-red-200 rounded-lg p-4 w-full max-w-sm mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p className="font-semibold text-red-900 mb-2"&gt;Причины отклонения:&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;ul className="text-sm text-red-800 space-y-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;li&gt;✗ Фотографии нечеткие или плохо освещены&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;li&gt;✗ На фото не видно состояние вещи&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/ul&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="bg-gray-50 rounded-lg p-4 w-full max-w-sm mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p className="font-semibold mb-2"&gt;Что делать:&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p className="text-sm text-gray-700"&gt;Сделайте новые фото при хорошем освещении и загрузите их повторно&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onClick={() =&gt; setAddItemStep('photos')}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>className="w-full max-w-sm bg-blue-600 text-white py-4 rounded-xl font-semibold mb-3"</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Изменить объявление</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onClick={() =&gt; setActiveScreen('catalog')}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>className="w-full max-w-sm border border-gray-300 py-4 rounded-xl font-semibold"</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Вернуться в каталог</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const ProhibitedScreen = () =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-white pb-24"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button onClick={() =&gt; setActiveScreen('catalog')} className="text-gray-600"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 className="font-semibold text-lg"&gt;Запрещенные товары&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="font-semibold text-red-900 mb-2"&gt;⛔ Строго запрещено размещать:&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-sm text-red-800"&gt;Нарушение может повлечь блокировку аккаунта и передачу данных в правоохранительные органы&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="space-y-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{prohibitedItems.map((item, idx) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div key={idx} className="bg-white border border-red-200 rounded-lg p-3 flex items-start gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;XCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="text-gray-800 text-sm"&gt;{item}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="font-semibold text-blue-900 mb-2"&gt;ℹ️ Обоснование запретов&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-sm text-blue-800"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Список составлен на основе законодательства РФ (УК РФ, КоАП РФ, Закон о защите прав потребителей)<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>и политик крупнейших площадок (Авито, Юла, ЦИАН).</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const ContactScreen = ({ item, onClose }) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="fixed inset-0 bg-white z-50 overflow-y-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button onClick={onClose} className="text-gray-600"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 className="font-semibold text-lg"&gt;Контакт владельца&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="p-6 flex flex-col items-center justify-center min-h-[70vh]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="text-6xl mb-6"&gt;💬&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 className="text-2xl font-bold mb-3"&gt;Свяжитесь с владельцем&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p className="text-gray-600 text-center mb-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>Обсудите детали аренды, время передачи, залог и способ оплаты</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-blue-50 border border-blue-200 rounded-xl p-6 w-full max-w-sm mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex items-center gap-4 mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="w-16 h-16 bg-blue-200 rounded-full flex items-center justify-center text-2xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>👤</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p className="font-bold text-lg"&gt;{item.owner}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p className="text-sm text-gray-600"&gt;Рейтинг: {item.rating} ⭐ ({item.reviews} сделок)&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;a</p>
+<p class="p1"><span class="Apple-converted-space">            </span>href={`https://t.me/${item.ownerContact.replace('@', '')}`}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>target="_blank"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>rel="noopener noreferrer"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>className="block w-full bg-blue-600 text-white py-3 rounded-lg font-semibold text-center hover:bg-blue-700 transition-colors"</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Написать в Telegram</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 w-full max-w-sm mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="font-semibold text-yellow-900 mb-2"&gt;💰 Об оплате&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-sm text-yellow-800"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Все расчеты производятся напрямую между вами и владельцем.<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>Договоритесь об удобном способе: наличные, перевод на карту, СБП.</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-green-50 border border-green-200 rounded-lg p-4 w-full max-w-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="font-semibold text-green-900 mb-2"&gt;✅ Рекомендации&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;ul className="text-sm text-green-800 space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;• Встречайтесь в людном месте днем&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;• Проверьте вещь при встрече&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;• Сфотографируйте состояние&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;• Возьмите залог перед передачей&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;li&gt;• Составьте расписку о передаче&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/ul&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const ItemDetails = ({ item, onClose }) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="fixed inset-0 bg-white z-50 overflow-y-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button onClick={onClose} className="text-gray-600"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 className="font-semibold text-lg"&gt;Детали&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="p-4 pb-24"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="text-6xl text-center mb-4"&gt;{item.image}&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h1 className="text-2xl font-bold mb-2"&gt;{item.title}&lt;/h1&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="flex items-center gap-2 mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;Star className="w-5 h-5 fill-yellow-400 text-yellow-400" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span className="font-medium"&gt;{item.rating}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span className="text-gray-500"&gt;({item.reviews} отзывов)&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{item.verified &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="text-gray-400"&gt;•&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Shield className="w-4 h-4 text-blue-500" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="text-sm text-blue-600"&gt;Проверен&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-blue-50 rounded-lg p-4 mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex justify-between items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span className="text-gray-700"&gt;Стоимость аренды&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span className="text-2xl font-bold text-gray-900"&gt;{item.price}₽ / {item.period}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-xs text-gray-600 mt-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Залог и способ оплаты обсуждаются с владельцем</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="border border-gray-200 rounded-lg p-4 mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 className="font-semibold mb-3 flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;MapPin className="w-4 h-4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Местоположение</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-gray-600 mb-1"&gt;{item.location}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-sm text-gray-500"&gt;Точный адрес узнаете при связи&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="border border-gray-200 rounded-lg p-4 mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 className="font-semibold mb-3"&gt;Владелец&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex items-center justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p className="font-medium"&gt;{item.owner}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p className="text-sm text-gray-500"&gt;{item.reviews} успешных сделок&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{!isRegistered ? (</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="font-semibold text-yellow-900 mb-2"&gt;🔒 Требуется регистрация&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="text-sm text-yellow-800 mb-3"&gt;Чтобы увидеть контакт владельца, примите условия использования&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">              </span>onClick={() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>setSelectedItem(null);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>setActiveScreen('welcome');</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>className="w-full bg-yellow-600 text-white py-3 rounded-lg font-semibold"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Зарегистрироваться</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>) : (</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">              </span>onClick={() =&gt; setActiveScreen('contact')}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>className="w-full bg-blue-600 text-white py-4 rounded-xl font-semibold hover:bg-blue-700 transition-colors mb-3"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Связаться с владельцем</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="bg-gray-50 border border-gray-200 rounded-lg p-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p className="text-xs text-gray-600 text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Все договоренности и оплата происходят напрямую с владельцем.<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>Сервис не участвует в расчетах.</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const ItemCard = ({ item }) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-all cursor-pointer"</p>
+<p class="p1"><span class="Apple-converted-space">      </span>onClick={() =&gt; setSelectedItem(item)}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="flex gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="text-5xl"&gt;{item.image}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="flex-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex items-start justify-between mb-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h3 className="font-semibold text-gray-900"&gt;{item.title}&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{item.verified &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Shield className="w-4 h-4 text-blue-500 flex-shrink-0" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex items-center gap-2 text-sm text-gray-600 mb-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;MapPin className="w-3 h-3" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;{item.location}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex items-center gap-2 mb-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="flex items-center gap-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;Star className="w-4 h-4 fill-yellow-400 text-yellow-400" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="text-sm font-medium"&gt;{item.rating}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="text-sm text-gray-500"&gt;({item.reviews})&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span className="text-gray-400"&gt;•&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span className="text-sm text-gray-600"&gt;{item.owner}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex items-center justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="text-lg font-bold text-gray-900"&gt;{item.price}₽&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span className="text-sm text-gray-500"&gt; / {item.period}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const CatalogScreen = () =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="bg-white border-b border-gray-200 sticky top-0 z-40"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h1 className="text-2xl font-bold text-gray-900 mb-3"&gt;Нарасхват&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="relative"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input</p>
+<p class="p1"><span class="Apple-converted-space">              </span>type="text"</p>
+<p class="p1"><span class="Apple-converted-space">              </span>placeholder="Поиск вещей..."</p>
+<p class="p1"><span class="Apple-converted-space">              </span>className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;Filter className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="overflow-x-auto px-4 pb-3 hide-scrollbar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="flex gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{categories.map(cat =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">                </span>key={cat.id}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>onClick={() =&gt; setSelectedCategory(cat.id)}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>className={`flex items-center gap-2 px-4 py-2 rounded-full whitespace-nowrap transition-all ${</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>selectedCategory === cat.id</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>? 'bg-blue-600 text-white'</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>: 'bg-gray-100 text-gray-700 hover:bg-gray-200'</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}`}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span&gt;{cat.icon}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span className="text-sm font-medium"&gt;{cat.name}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="p-4 pb-24"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-xl p-4 mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="font-semibold text-blue-900 mb-1"&gt;💡 Как это работает&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-sm text-blue-800"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Найдите нужную вещь → Свяжитесь с владельцем → Договоритесь о встрече и оплате</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="grid grid-cols-3 gap-3 mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-white rounded-lg p-3 text-center shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="text-2xl font-bold text-blue-600"&gt;1,247&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="text-xs text-gray-600"&gt;Вещей&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-white rounded-lg p-3 text-center shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="text-2xl font-bold text-green-600"&gt;3,892&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="text-xs text-gray-600"&gt;Пользователей&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="bg-white rounded-lg p-3 text-center shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="text-2xl font-bold text-purple-600"&gt;98%&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="text-xs text-gray-600"&gt;Успешных сделок&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{filteredItems.map(item =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;ItemCard key={item.id} item={item} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2 max-w-md mx-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="flex justify-around"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick={() =&gt; setActiveScreen('catalog')}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>className="flex flex-col items-center gap-1 py-2 px-4 text-blue-600"</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;Search className="w-6 h-6" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span className="text-xs font-medium"&gt;Каталог&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick={() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>if (!isRegistered) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>setActiveScreen('welcome');</p>
+<p class="p1"><span class="Apple-converted-space">              </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>setActiveScreen('addItem');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>setAddItemStep('category');</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>className="flex flex-col items-center gap-1 py-2 px-4 text-gray-500"</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;Plus className="w-6 h-6" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span className="text-xs"&gt;Добавить&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button className="flex flex-col items-center gap-1 py-2 px-4 text-gray-500"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;User className="w-6 h-6" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span className="text-xs"&gt;Профиль&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="max-w-md mx-auto bg-gray-50 min-h-screen"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{activeScreen === 'welcome' &amp;&amp; &lt;WelcomeScreen /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{activeScreen === 'policy' &amp;&amp; &lt;PolicyScreen /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{activeScreen === 'catalog' &amp;&amp; &lt;CatalogScreen /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{activeScreen === 'prohibited' &amp;&amp; &lt;ProhibitedScreen /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{activeScreen === 'addItem' &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{addItemStep === 'category' &amp;&amp; &lt;AddItemCategory /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{addItemStep === 'photos' &amp;&amp; &lt;AddItemPhotos /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{addItemStep === 'description' &amp;&amp; &lt;AddItemDescription /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{addItemStep === 'moderation' &amp;&amp; &lt;ModerationScreen /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{addItemStep === 'rejected' &amp;&amp; &lt;RejectedScreen /&gt;}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{activeScreen === 'contact' &amp;&amp; selectedItem &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;ContactScreen item={selectedItem} onClose={() =&gt; setActiveScreen('catalog')} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{selectedItem &amp;&amp; activeScreen === 'catalog' &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;ItemDetails item={selectedItem} onClose={() =&gt; setSelectedItem(null)} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;style&gt;{`</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.hide-scrollbar::-webkit-scrollbar {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>display: none;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.hide-scrollbar {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>-ms-overflow-style: none;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>scrollbar-width: none;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`}&lt;/style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">export default RentalApp;</p>
+</body>
+</html>
